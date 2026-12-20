@@ -1,0 +1,94 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,hyperref,xcolor}
+\newcommand{\TBD}[1]{\textcolor{red}{[TBD: #1]}}
+\title{Does the Generalization Gap Explain Membership Leakage?\\A Small-Scale Study Across Regularizers}
+\author{Prince Kumar\\Indian Institute of Information Technology, Design and Manufacturing (IIITDM), Chennai\\\texttt{poddarchhatri@gmail.com}}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Neural networks can reveal whether a given example was in their training set. A common view attributes this membership leakage to overfitting, so the generalization gap (train accuracy minus test accuracy) is often treated as a sufficient summary of privacy risk. We test this on a small scale. We train small residual networks on a 5{,}000-image CIFAR-10 subset with six regularization settings (none, weight decay, data augmentation, dropout, label smoothing, early stopping), with three seeds each, and attack each model with a loss-threshold membership inference attack. We ask whether models with the same gap leak the same amount. \TBD{one-sentence main finding, written only after the experiments}
+\end{abstract}
+
+\section{Introduction}
+Membership inference attacks (MIAs) ask whether a specific record was used to train a model~\cite{shokri2017membership}. Answering this can expose sensitive facts, for example that a person's medical record was in a hospital's training data. Yeom et al.\ showed that leakage is linked to overfitting and gave a simple loss-threshold attack~\cite{yeom2018privacy}. Later work argues that average-case metrics hide differences, and that attacks should be judged at low false-positive rates~\cite{carlini2022membership}.
+
+This suggests a question we can test with modest compute: \emph{if two training methods produce the same generalization gap, do they leak the same amount of membership information?} If yes, the gap is a sufficient privacy summary. If no, the way a method shapes the model matters beyond the gap.
+
+\section{Background and Related Work}
+Membership inference against classifiers was introduced by Shokri et al., who used shadow models~\cite{shokri2017membership}. Yeom et al.\ formalized the overfitting connection and analyzed the loss-based threshold test~\cite{yeom2018privacy}. Sablayrolles et al.\ analyzed Bayes-optimal membership strategies and argued that the loss is a strong signal~\cite{sablayrolles2019whitebox}. Carlini et al.\ proposed evaluating attacks by true-positive rate at very low false-positive rate~\cite{carlini2022membership}. This study does not propose a new attack. It tests one assumption that is often taken for granted: that the gap is the main driver of leakage.
+
+\section{Research Questions and Hypotheses}
+\textbf{RQ.} At a fixed generalization gap, does the leakage measured by a loss-threshold attack depend on which regularizer produced the gap?
+
+\textbf{H0 (gap is sufficient).} Attack performance is a function of the gap alone; points from all regularizers lie on one gap-versus-leakage curve.
+
+\textbf{H1 (method matters).} At matched gaps, different regularizers yield different attack performance beyond seed-to-seed variation.
+
+\textbf{Prior (written before experiments).} \TBD{your honest prediction and reason, e.g.\ augmentation may reduce per-example memorization even at equal gap}
+
+\section{Method}
+\subsection{Data and threat model}
+Members are 5{,}000 random CIFAR-10~\cite{krizhevsky2009cifar} training images. Non-members are 5{,}000 other training images never used for training. Test accuracy uses the standard 10{,}000-image test set. The attacker has black-box access to per-example losses. All data is public; no personal data is used.
+
+\subsection{Models and regularizers}
+A small residual network~\cite{he2016resnet} with about 0.7M parameters is trained with SGD (Nesterov momentum, one-cycle learning rate, 60 epochs, batch size 128). Regularizers: weight decay (coefficient swept), augmentation (flip, then flip and crop, then erasing), dropout before the classifier~\cite{srivastava2014dropout}, label smoothing~\cite{muller2019label}, and early stopping (sweep over stopping epochs). The sweep covers several strengths per regularizer (see \texttt{configs/sweep.json}).
+
+\subsection{Membership inference attack}
+The loss-threshold attack~\cite{yeom2018privacy} scores each example by its negative loss on clean images. We report AUC and true-positive rate at 1\% and 0.1\% false-positive rate~\cite{carlini2022membership}.
+
+\subsection{Generalization gap and matching}
+The gap is training accuracy minus test accuracy, measured on clean images. Because exact gap matching is not always possible, we compare methods on a gap-versus-leakage plot and fit one line across all runs. Systematic residuals by regularizer indicate method-specific effects. This is descriptive, not a significance test.
+
+\subsection{Protocol}
+Each configuration is trained with three seeds; the seed changes the member split and initialization. We report mean $\pm$ standard deviation.
+
+\section{Results}
+\TBD{fill after running \texttt{python run\_all.py}, \texttt{attack.py}, \texttt{analyze.py}}
+
+\begin{table}[h]
+\centering
+\caption{Results per regularizer setting (mean $\pm$ std over three seeds).}
+\begin{tabular}{llcccc}
+\toprule
+Regularizer & Strength & Train acc & Test acc & Gap & Attack AUC \\
+\midrule
+None & -- & \TBD{} & \TBD{} & \TBD{} & \TBD{} \\
+Weight decay & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} \\
+Augmentation & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} \\
+Dropout & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} \\
+Label smoothing & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} \\
+Early stopping & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\TBD{insert \texttt{figures/gap\_vs\_auc.png} here}
+\caption{Generalization gap versus attack AUC, one curve per regularizer, error bars over seeds.}
+\end{figure}
+
+\section{Analysis}
+\TBD{answer directly: do regularizers fall on one curve (H0) or separate (H1)? Is the difference larger than seed variation? Does the conclusion change between AUC and TPR at low FPR? What surprised you, and what failed?}
+
+\section{Limitations}
+\begin{itemize}
+  \item One dataset (a CIFAR-10 subset) and one small architecture; results may not transfer.
+  \item A loss-threshold attack only; stronger likelihood-ratio attacks~\cite{carlini2022membership} might reveal differences this attack misses.
+  \item Three seeds per setting; small differences may not be reliable.
+  \item Gaps cannot always be matched exactly; the analysis is descriptive.
+  \item \TBD{any limitation you found while running experiments}
+\end{itemize}
+
+\section{Conclusion and Future Work}
+\TBD{two or three sentences: what the evidence shows and how far it reaches.} Next, we would repeat the study with a likelihood-ratio attack, larger models and a second dataset, include DP-SGD as a reference point, and test whether per-example memorization scores explain leakage better than the gap. \TBD{name one relevant ETH group and one of its papers, and say why it fits}
+
+\section*{Reproducibility}
+Code, configurations, seeds and raw results are in the accompanying repository (\texttt{README.md}). The full sweep runs on a free Colab T4 GPU in roughly 1--2 hours.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

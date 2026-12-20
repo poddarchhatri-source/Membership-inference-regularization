@@ -1,0 +1,13 @@
+{
+  "n_train": 5000,
+  "base_epochs": 60,
+  "seeds": [0, 1, 2],
+  "regularizers": {
+    "none":            [0],
+    "weight_decay":    [0.0001, 0.0005, 0.002, 0.005],
+    "augmentation":    [1, 2, 3],
+    "dropout":         [0.1, 0.3, 0.5],
+    "label_smoothing": [0.1, 0.3, 0.5],
+    "early_stopping":  [5, 10, 20]
+  }
+}

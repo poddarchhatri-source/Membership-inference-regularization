@@ -1,0 +1,10 @@
+{
+  "n_train": 200,
+  "base_epochs": 3,
+  "seeds": [0],
+  "regularizers": {
+    "none": [0],
+    "weight_decay": [0.005],
+    "augmentation": [2]
+  }
+}
