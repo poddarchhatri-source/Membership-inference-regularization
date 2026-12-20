@@ -92,4 +92,4 @@ report/       notes on writing the research note (report.pdf goes in the repo ro
 
 ## Author
 
-[Your name] · [university, degree, year] · [email]
+[Prince Kumar]  [poddarchhatri@gmail.com]
