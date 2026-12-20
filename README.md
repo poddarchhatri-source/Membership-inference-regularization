@@ -6,8 +6,6 @@ A small-scale study of how different regularizers affect privacy leakage in neur
 membership information leaked by a trained network depend on *which regularizer*
 produced that gap?
 
-**Status:** preliminary study, built for an application to the ETH Zurich Student Summer
-Research Fellowship in Computer Science 2027.
 
 ## Summary of findings
 
@@ -56,7 +54,6 @@ Full table: [`results/summary_table.md`](results/summary_table.md).
 Gap-only test: [`results/residuals.md`](results/residuals.md).
 Raw per-run numbers: [`results/attack_results.csv`](results/attack_results.csv).
 
-> **TODO:** paste the main numbers and 2-3 sentences of interpretation.
 
 ## Limitations
 
